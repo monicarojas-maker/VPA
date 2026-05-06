@@ -1,0 +1,551 @@
+<!-- ---
+layout: default
+title: "Análisis Causa Raíz — VPA (Oct 2025 - Abr 2026)"
+date: 2026-04-30
+author: "Agente Scout (IA)"
+--- -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Análisis de causas raíces — VPA</title>
+<style>
+:root{--azul:#003366;--azul2:#0066cc;--bg:#f7f8fa;--blanco:#fff;--borde:#e5e7eb;--tx:#374151;--tx2:#6b7280;--tx3:#9ca3af;--verde:#16a34a;--rojo:#dc2626;--naranja:#ea580c;--amarillo:#ca8a04;--p1:#dc2626;--p2:#ea580c;--p3:#ca8a04;--p4:#6b7280}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
+.page-header{padding:2rem 2.5rem .5rem;display:flex;align-items:baseline;gap:1.5rem;flex-wrap:wrap}
+.page-title{font-size:1.75rem;font-weight:800;color:#111827}
+.tabs{display:flex;gap:.5rem}
+.tab{padding:.4rem 1rem;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;border:1px solid var(--borde);background:var(--blanco);color:var(--tx2);transition:all .15s}
+.tab.active{background:var(--azul);color:var(--blanco);border-color:var(--azul)}
+.tab:hover:not(.active){background:#f0f1f3}
+.tab-content{display:none}.tab-content.active{display:block}
+.main{display:flex;gap:2rem;padding:1rem 2.5rem 2rem;max-width:1600px}
+.sidebar{width:260px;flex-shrink:0}
+.content{flex:1;min-width:0}
+.donut-box{background:var(--blanco);border-radius:12px;padding:1.5rem;box-shadow:0 1px 3px rgba(0,0,0,.06);position:sticky;top:1rem}
+.donut-wrap{position:relative;width:190px;height:190px;margin:0 auto 1.2rem}
+.donut-wrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut-wrap circle{fill:none;stroke-width:34}
+.donut-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.donut-center .num{font-size:2.4rem;font-weight:800;color:#111827;line-height:1}
+.donut-center .lbl{font-size:.78rem;color:var(--tx2)}
+.legend{display:flex;flex-direction:column;gap:.45rem}
+.leg-item{display:flex;align-items:center;gap:.45rem;font-size:.74rem;color:var(--tx)}
+.leg-dot{width:11px;height:11px;border-radius:3px;flex-shrink:0}
+.leg-item span:last-child{margin-left:auto;font-weight:600;color:var(--tx2);white-space:nowrap}
+.cards-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem}
+.cc{background:var(--blanco);border-radius:10px;padding:1rem 1.1rem;box-shadow:0 1px 3px rgba(0,0,0,.06);border-top:3px solid var(--borde);display:flex;flex-direction:column}
+.cc.p1{border-top-color:var(--p1)}.cc.p2{border-top-color:var(--p2)}.cc.p3{border-top-color:var(--p3)}.cc.p4{border-top-color:var(--p4)}
+.cc-pr{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.3px;margin-bottom:.15rem}
+.p1 .cc-pr{color:var(--p1)}.p2 .cc-pr{color:var(--p2)}.p3 .cc-pr{color:var(--p3)}.p4 .cc-pr{color:var(--p4)}
+.cc-ti{font-size:.85rem;font-weight:700;color:#111827;line-height:1.25;margin-bottom:.2rem}
+.cc-badge{display:inline-block;font-size:.62rem;padding:.15rem .45rem;border-radius:6px;background:#eff6ff;color:var(--azul2);font-weight:600;margin-bottom:.35rem}
+.cc-desc{font-size:.76rem;color:var(--tx2);line-height:1.4;flex:1;margin-bottom:.7rem}
+.cc-ft{display:flex;align-items:center;gap:.5rem;padding-top:.6rem;border-top:1px solid var(--borde)}
+.cc-m{text-align:center;min-width:48px}
+.cc-m .v{font-size:1rem;font-weight:700;line-height:1}
+.cc-m .l{font-size:.58rem;color:var(--tx3);line-height:1.15;margin-top:.1rem}
+.v-g{color:var(--verde)}.v-r{color:var(--rojo)}.v-o{color:var(--naranja)}
+.cc-eff{margin-left:auto;padding:.18rem .55rem;border-radius:8px;font-size:.66rem;font-weight:600}
+.ef-b{background:#dcfce7;color:var(--verde)}.ef-m{background:#fef9c3;color:var(--amarillo)}.ef-a{background:#fee2e2;color:var(--rojo)}
+/* Tab 2 — Detalle */
+.detail-section{padding:1rem 2.5rem 2rem;max-width:1600px}
+.section-title{font-size:1.15rem;font-weight:700;color:#111827;margin-bottom:.8rem}
+.tbl-wrap{overflow-x:auto;background:var(--blanco);border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:2rem}
+table{width:100%;border-collapse:collapse;font-size:.76rem}
+thead{background:#f9fafb}
+th{padding:.65rem .8rem;text-align:left;font-weight:700;color:var(--tx2);border-bottom:2px solid var(--borde);white-space:nowrap}
+td{padding:.55rem .8rem;border-bottom:1px solid var(--borde);color:var(--tx);vertical-align:top}
+tr:hover{background:#f9fafb}
+td a{color:var(--azul2);text-decoration:none;font-weight:600}
+td a:hover{text-decoration:underline}
+.badge-st{display:inline-block;padding:.12rem .45rem;border-radius:6px;font-size:.66rem;font-weight:600}
+.st-res{background:#dcfce7;color:var(--verde)}.st-esc{background:#fef3c7;color:var(--amarillo)}.st-cer{background:#e0e7ff;color:#4338ca}.st-can{background:#f3f4f6;color:var(--tx3)}
+.top3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem}
+.top3-card{background:var(--blanco);border-radius:10px;padding:1.2rem;box-shadow:0 1px 3px rgba(0,0,0,.06);border-left:4px solid var(--rojo)}
+.top3-card:nth-child(2){border-left-color:var(--naranja)}
+.top3-card:nth-child(3){border-left-color:var(--amarillo)}
+.top3-num{font-size:1.8rem;font-weight:800;color:#111827;line-height:1;margin-bottom:.3rem}
+.top3-ti{font-size:.88rem;font-weight:700;color:#111827;margin-bottom:.3rem}
+.top3-desc{font-size:.76rem;color:var(--tx2);line-height:1.4}
+.footer{padding:.8rem 2.5rem;color:var(--tx3);font-size:.7rem;border-top:1px solid var(--borde);background:var(--blanco);display:flex;justify-content:space-between}
+@media(max-width:1200px){.cards-grid{grid-template-columns:repeat(3,1fr)}.top3{grid-template-columns:1fr}}
+@media(max-width:900px){.main{flex-direction:column}.sidebar{width:100%}.donut-box{position:static;display:flex;gap:2rem;align-items:center}.donut-wrap{margin:0;flex-shrink:0}.cards-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.cards-grid{grid-template-columns:1fr}.donut-box{flex-direction:column}.page-header{flex-direction:column;gap:.6rem}}
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1 class="page-title">Análisis de causas raíces — VPA</h1>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('resumen')">Resumen Ejecutivo</div>
+    <div class="tab" onclick="switchTab('detalle')">Detalle Técnico</div>
+  </div>
+</div>
+
+<!-- ==================== TAB 1: RESUMEN EJECUTIVO ==================== -->
+<div id="tab-resumen" class="tab-content active">
+<div class="main">
+<div class="sidebar">
+<div class="donut-box">
+  <div class="donut-wrap">
+    <svg viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="83" stroke="#dc2626" stroke-dasharray="104.3 417.2" stroke-dashoffset="0"/>
+      <circle cx="100" cy="100" r="83" stroke="#ea580c" stroke-dasharray="88.7 432.8" stroke-dashoffset="-104.3"/>
+      <circle cx="100" cy="100" r="83" stroke="#0066cc" stroke-dasharray="88.7 432.8" stroke-dashoffset="-193"/>
+      <circle cx="100" cy="100" r="83" stroke="#8b5cf6" stroke-dasharray="67.8 453.7" stroke-dashoffset="-281.7"/>
+      <circle cx="100" cy="100" r="83" stroke="#16a34a" stroke-dasharray="67.8 453.7" stroke-dashoffset="-349.5"/>
+      <circle cx="100" cy="100" r="83" stroke="#ca8a04" stroke-dasharray="52.2 469.3" stroke-dashoffset="-417.3"/>
+      <circle cx="100" cy="100" r="83" stroke="#6b7280" stroke-dasharray="52.2 469.3" stroke-dashoffset="-469.5"/>
+    </svg>
+    <div class="donut-center"><div class="num">30</div><div class="lbl">tickets</div></div>
+  </div>
+  <div class="legend">
+    <div class="leg-item"><div class="leg-dot" style="background:#dc2626"></div>CIERRE_MENSUAL_TX91<span>6 (20%)</span></div>
+    <div class="leg-item"><div class="leg-dot" style="background:#ea580c"></div>LOGICA_PAQUETES_PLSQL<span>5 (17%)</span></div>
+    <div class="leg-item"><div class="leg-dot" style="background:#0066cc"></div>SINCRONIZACION_TRONADOR<span>5 (17%)</span></div>
+    <div class="leg-item"><div class="leg-dot" style="background:#8b5cf6"></div>SERVICIO_DEUDA<span>4 (13%)</span></div>
+    <div class="leg-item"><div class="leg-dot" style="background:#16a34a"></div>ACCESOS_BLOQUEOS<span>4 (13%)</span></div>
+    <div class="leg-item"><div class="leg-dot" style="background:#ca8a04"></div>PROCESOS_BATCH<span>3 (10%)</span></div>
+    <div class="leg-item"><div class="leg-dot" style="background:#6b7280"></div>PARAMETRIZACION<span>3 (10%)</span></div>
+  </div>
+</div>
+</div>
+
+<div class="content">
+<div class="cards-grid">
+
+<div class="cc p1">
+  <div class="cc-pr">P1 — Cierre mensual Tx 91 recurrente (6)</div>
+  <div class="cc-ti">Diferencias contables en transacción 91</div>
+  <div class="cc-badge">📋 VPA — Vida Individual y Colectiva</div>
+  <div class="cc-desc">Diferencias contables en DETALLE_CUENTA_MULTIFONDO. Problem MDSB-522526 sigue Bloqueado. Correcciones SQL manuales cada mes. Tickets: 903482, 924634, 941228, 957005, 974220, 1016155.</div>
+  <div class="cc-ft">
+    <div class="cc-m"><div class="v v-g">0</div><div class="l">Tickets<br>abiertos</div></div>
+    <div class="cc-m"><div class="v v-r">~36</div><div class="l">Evitados<br>/año</div></div>
+    <div class="cc-eff ef-a">Alta</div>
+  </div>
+</div>
+
+<div class="cc p1">
+  <div class="cc-pr">P1 — Servicio de deuda no devuelve pólizas (4)</div>
+  <div class="cc-ti">Pólizas vida no visibles en Pago en Línea</div>
+  <div class="cc-badge">📋 VPA — Vida Individual y Colectiva</div>
+  <div class="cc-desc">Estados incorrectos en sb_recaudo. Paquete PROCESO_REPORTE_FACTURACION no consideraba cuotas ahorro puro. Tickets: 921154, 929707, 946658, 989651.</div>
+  <div class="cc-ft">
+    <div class="cc-m"><div class="v v-g">0</div><div class="l">Tickets<br>abiertos</div></div>
+    <div class="cc-m"><div class="v v-r">~24</div><div class="l">Evitados<br>/año</div></div>
+    <div class="cc-eff ef-a">Alta</div>
+  </div>
+</div>
+
+<div class="cc p2">
+  <div class="cc-pr">P2 — Sincronización Tronador/Simón → VPA (5)</div>
+  <div class="cc-ti">Endosos y movimientos no se propagan</div>
+  <div class="cc-badge">📋 VPA — Vida Individual y Colectiva</div>
+  <div class="cc-desc">FK en traslado de fondos. Datos faltantes en tablas de referencia. Interfaz deficiente entre sistemas. Tickets: 964893, 1011364, 1014492, 1028096, 960612.</div>
+  <div class="cc-ft">
+    <div class="cc-m"><div class="v v-o">2</div><div class="l">Tickets<br>abiertos</div></div>
+    <div class="cc-m"><div class="v v-r">~30</div><div class="l">Evitados<br>/año</div></div>
+    <div class="cc-eff ef-a">Alta</div>
+  </div>
+</div>
+
+<div class="cc p2">
+  <div class="cc-pr">P2 — Error lógica paquetes PL/SQL (5)</div>
+  <div class="cc-ti">Impresión/facturación con valores erróneos</div>
+  <div class="cc-badge">📋 VPA — Vida Individual y Colectiva</div>
+  <div class="cc-desc">P230VPA_FACTURA_ENDOSO, SIM_PCK_CB230801, PCK_EXTRACCION_XML_VIDA_GEN. Endosos con ahorro muestran valores negativos. Tickets: 942265, 946758, 975524, 1009072, 935369.</div>
+  <div class="cc-ft">
+    <div class="cc-m"><div class="v v-g">0</div><div class="l">Tickets<br>abiertos</div></div>
+    <div class="cc-m"><div class="v v-r">~30</div><div class="l">Evitados<br>/año</div></div>
+    <div class="cc-eff ef-a">Alta</div>
+  </div>
+</div>
+
+<div class="cc p3">
+  <div class="cc-pr">P3 — Accesos y bloqueos VPA (4)</div>
+  <div class="cc-ti">Bloqueos de usuario y cambio de contraseña</div>
+  <div class="cc-badge">📋 VPA — Vida Individual y Colectiva</div>
+  <div class="cc-desc">Cambio no autorizado contraseña esquema Oracle (MASTER). Bloqueos estándar de usuario por intentos fallidos. Tickets: 933365, 939910, 983211, 959910.</div>
+  <div class="cc-ft">
+    <div class="cc-m"><div class="v v-g">0</div><div class="l">Tickets<br>abiertos</div></div>
+    <div class="cc-m"><div class="v v-r">~24</div><div class="l">Evitados<br>/año</div></div>
+    <div class="cc-eff ef-b">Baja</div>
+  </div>
+</div>
+
+<div class="cc p4">
+  <div class="cc-pr">P4 — Procesos batch frágiles (3)</div>
+  <div class="cc-ti">Cancelaciones batch y doble anulación</div>
+  <div class="cc-badge">📋 VPA — Vida Individual y Colectiva</div>
+  <div class="cc-desc">Cancelaciones de programas batch (CB508062), doble anulación Rastrillo. Reproceso manual requerido. Tickets: 921742, 925519, 969108.</div>
+  <div class="cc-ft">
+    <div class="cc-m"><div class="v v-g">0</div><div class="l">Tickets<br>abiertos</div></div>
+    <div class="cc-m"><div class="v v-r">~18</div><div class="l">Evitados<br>/año</div></div>
+    <div class="cc-eff ef-m">Media</div>
+  </div>
+</div>
+
+<div class="cc p4">
+  <div class="cc-pr">P4 — Parametrización y solicitudes (3)</div>
+  <div class="cc-ti">Productos no configurados, solicitudes mal canalizadas</div>
+  <div class="cc-badge">📋 VPA — Vida Individual y Colectiva</div>
+  <div class="cc-desc">Productos no configurados para financiamiento (mca_finan). Solicitudes de ambientes bajos mal canalizadas. Tickets: 930476, 942231, 1007469.</div>
+  <div class="cc-ft">
+    <div class="cc-m"><div class="v v-g">0</div><div class="l">Tickets<br>abiertos</div></div>
+    <div class="cc-m"><div class="v v-r">~18</div><div class="l">Evitados<br>/año</div></div>
+    <div class="cc-eff ef-b">Baja</div>
+  </div>
+</div>
+
+</div>
+</div>
+</div>
+</div>
+
+<!-- ==================== TAB 2: DETALLE TÉCNICO ==================== -->
+<div id="tab-detalle" class="tab-content">
+<div class="detail-section">
+
+<h2 class="section-title">TOP 3 Problemas Críticos</h2>
+<div class="top3">
+  <div class="top3-card">
+    <div class="top3-num">#1</div>
+    <div class="top3-ti">Cierre mensual Tx 91 — Problem MDSB-522526 Bloqueado</div>
+    <div class="top3-desc">6 incidentes recurrentes con correcciones SQL manuales cada mes en DETALLE_CUENTA_MULTIFONDO. El Problem <a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-522526" style="color:var(--azul2)">MDSB-522526</a> permanece Bloqueado sin solución definitiva. Registros duplicados, fechas incorrectas y movimientos faltantes generan diferencias contables que impiden el cierre. Impacto: retraso contable mensual + intervención DBA.</div>
+  </div>
+  <div class="top3-card">
+    <div class="top3-num">#2</div>
+    <div class="top3-ti">Sincronización Tronador/Simón → VPA — 2 tickets abiertos</div>
+    <div class="top3-desc">5 incidentes por endosos y movimientos que no se propagan entre sistemas. FK en traslado de fondos, datos faltantes en 5 tablas de referencia. 2 tickets siguen abiertos (MDSB-1011364, MDSB-1028096). Interfaz deficiente con fallas intermitentes. Impacto: clientes sin actualización de saldos, operaciones bloqueadas.</div>
+  </div>
+  <div class="top3-card">
+    <div class="top3-num">#3</div>
+    <div class="top3-ti">Servicio de deuda — Pólizas vida no visibles en Pago en Línea</div>
+    <div class="top3-desc">4 incidentes donde pólizas de vida no aparecen en la pasarela de pagos. Estados incorrectos en sb_recaudo ('CTB' en lugar de 'OFD'). Paquete PROCESO_REPORTE_FACTURACION no consideraba cuotas de ahorro puro (VALOR_FPU &gt; 0, VALOR_RIESGO = 0). Impacto directo en recaudo de clientes durante 4 meses.</div>
+  </div>
+</div>
+
+<h2 class="section-title">Detalle de los 30 tickets VPA (Oct 2025 — Abr 2026)</h2>
+<div class="tbl-wrap">
+<table>
+<thead>
+<tr>
+  <th>Key</th>
+  <th>Summary</th>
+  <th>Estado</th>
+  <th>Prioridad</th>
+  <th>Causa Raíz</th>
+  <th>Solución Definitiva</th>
+  <th>Esfuerzo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-903482">MDSB-903482</a></td>
+  <td>Diferencias contables Txn 91 VPA</td>
+  <td><span class="badge-st st-res">Resuelto</span></td>
+  <td>Media</td>
+  <td>Inconsistencia datos DETALLE_CUENTA_MULTIFONDO</td>
+  <td>Corrección SQL manual en producción</td>
+  <td>Media</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-924634">MDSB-924634</a></td>
+  <td>Falla transacción 91 VPA — Diferencias contables</td>
+  <td><span class="badge-st st-res">Resuelto</span></td>
+  <td>Media</td>
+  <td>Anulación VPA no completada en Tronador, movimiento faltante</td>
+  <td>UPDATE temporal en DETALLE_CUENTA_MULTIFONDO y SB_PAGO</td>
+  <td>Alta</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-941228">MDSB-941228</a></td>
+  <td>Falla transacción 91 VPA — Diferencias contables Nov 2025</td>
+  <td><span class="badge-st st-res">Resuelto</span></td>
+  <td>Media</td>
+  <td>Registros duplicados en DETALLE_CUENTA_MULTIFONDO por FONTRMES</td>
+  <td>DELETE duplicados + UPDATE fechas para excluir del rango</td>
+  <td>Media</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-957005">MDSB-957005</a></td>
+  <td>Diferencias contables Txn 91 VPA Dic 2025</td>
+  <td><span class="badge-st st-res">Resuelto</span></td>
+  <td>Media</td>
+  <td>Error parametrización en DETALLE_CUENTA_MULTIFONDO</td>
+  <td>INSERT/UPDATE SQL directo en producción</td>
+  <td>Media</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-974220">MDSB-974220</a></td>
+  <td>CANCELA TRANSACCION 91 — Cierre mensual</td>
+  <td><span class="badge-st st-res">Resuelto</span></td>
+  <td>Alta</td>
+  <td>Fechas de aplicación incorrectas en DETALLE_CUENTA_MULTIFONDO</td>
+  <td>UPDATE correctivo + corrección de código. Problem MDSB-522526 Bloqueado</td>
+  <td>Alta</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-1016155">MDSB-1016155</a></td>
+  <td>FALLA TRANSACCION 91 DE VPA — Mar 2026</td>
+  <td><span class="badge-st st-res">Resuelto</span></td>
+  <td>Media</td>
+  <td>Fechas incorrectas (abril en lugar de marzo) en DETALLE_CUENTA_MULTIFONDO</td>
+  <td>UPDATEs manuales con DBA para corregir fechas</td>
+  <td>Media</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-942265">MDSB-942265</a></td>
+  <td>Producto 948 — Endoso 2 muestra devolución errónea en PDF</td>
+  <td><span class="badge-st st-esc">Escalado</span></td>
+  <td>Media</td>
+  <td>P230VPA_FACTURA_ENDOSO no filtraba por endoso específico</td>
+  <td>Reescritura del paquete para filtrar por endoso. Producción 24/04/2026</td>
+  <td>Alta</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-946758">MDSB-946758</a></td>
+  <td>Prod 950/960 disminuyen prima tras endoso devolución</td>
+  <td><span class="badge-st st-res">Resuelto</span></td>
+  <td>Media</td>
+  <td>COBOL CB230801 y SIM_PCK_CB230801 no excluían valor negativo DFA</td>
+  <td>Corrección COBOL + paquete Oracle + SB_RECAUDO. Producción 05/02/2026</td>
+  <td>Alta</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-975524">MDSB-975524</a></td>
+  <td>Endoso 0 muestra valor negativo — Póliza Digital 948</td>
+  <td><span class="badge-st st-res">Resuelto</span></td>
+  <td>Alta</td>
+  <td>PCK_EXTRACCION_XML_VIDA_GEN toma última factura (negativa)</td>
+  <td>Corrección paquete extracción XML. Producción 24/04/2026</td>
+  <td>Alta</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-1009072">MDSB-1009072</a></td>
+  <td>Prima errada Póliza Digital 948 — Endoso 0</td>
+  <td><span class="badge-st st-cer">Cerrado</span></td>
+  <td>Media</td>
+  <td>P230VPA_FACTURA_ENDOSO buscaba facturas genéricamente</td>
+  <td>Corrección paquete para mostrar factura del endoso específico</td>
+  <td>Alta</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-935369">MDSB-935369</a></td>
+  <td>PDF renovación no muestra información del ahorro</td>
+  <td><span class="badge-st st-cer">Cerrado</span></td>
+  <td>Media</td>
+  <td>Desincronización generación PDF vs datos VPA</td>
+  <td>Corrección flujo generación PDF vía GD925-670. Producción</td>
+  <td>Media</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-964893">MDSB-964893</a></td>
+  <td>No permite traslado saldo Disponible Riesgo → Ahorro</td>
+  <td><span class="badge-st st-res">Resuelto</span></td>
+  <td>Media</td>
+  <td>Falta sincronización Tronador-VPA, FK en traslado de fondos</td>
+  <td>Workaround manual (orden de pago). GD986-891 en Backlog</td>
+  <td>Alta</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-1011364">MDSB-1011364</a></td>
+  <td>Modificaciones valores asegurados en Simón no llegan a VPA</td>
+  <td><span class="badge-st st-esc">Escalado</span></td>
+  <td>Media</td>
+  <td>Error lógica interfaz Simón → VPA, falla intermitente</td>
+  <td>Requiere análisis profundo interfaz sincronización</td>
+  <td>Alta</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-1014492">MDSB-1014492</a></td>
+  <td>Movimientos Tronador/Simón no llegan al VPA</td>
+  <td><span class="badge-st st-res">Resuelto</span></td>
+  <td>Media</td>
+  <td>Falla interfaz sincronización Tronador/Simón → VPA</td>
+  <td>Corrección aplicada. GD925-1031 en Backlog</td>
+  <td>Alta</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-1028096">MDSB-1028096</a></td>
+  <td>Valor disponible riesgo no ha aplicado en póliza vida</td>
+  <td><span class="badge-st st-esc">Escalado</span></td>
+  <td>Media</td>
+  <td>Proceso compensación VPA no ejecuta para la póliza</td>
+  <td>Requiere análisis funcional especializado. GD925-1088 Backlog</td>
+  <td>Media</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-960612">MDSB-960612</a></td>
+  <td>No genera traslados recaudos débito — 90 casos afectados</td>
+  <td><span class="badge-st st-res">Resuelto</span></td>
+  <td>Alta</td>
+  <td>Producto 948 sin FPU, datos faltantes en 5 tablas referencia</td>
+  <td>Inserción datos en 5 tablas. Producción vía GD925-770</td>
+  <td>Alta</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-921154">MDSB-921154</a></td>
+  <td>Servicio de deuda — No genera recibo pago póliza vida</td>
+  <td><span class="badge-st st-res">Resuelto</span></td>
+  <td>Media</td>
+  <td>Estado incorrecto en sb_recaudo ('CTB' en lugar de 'OFD')</td>
+  <td>Corrección servicio de deuda vía GD986-723</td>
+  <td>Alta</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-929707">MDSB-929707</a></td>
+  <td>Servicio de deuda — Póliza vida no visible en Pago en Línea</td>
+  <td><span class="badge-st st-res">Resuelto</span></td>
+  <td>Media</td>
+  <td>Póliza anulada por proceso PAT</td>
+  <td>Informativo — póliza anulada correctamente</td>
+  <td>Media</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-946658">MDSB-946658</a></td>
+  <td>Cuotas ahorro no visibles en Pago en Línea — 4 meses</td>
+  <td><span class="badge-st st-res">Resuelto</span></td>
+  <td>Crítica</td>
+  <td>PROCESO_REPORTE_FACTURACION no consideraba VALOR_FPU con VALOR_RIESGO=0</td>
+  <td>Ajuste paquete facturación. Producción 19/03/2026</td>
+  <td>Alta</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-989651">MDSB-989651</a></td>
+  <td>Pólizas Vida Individual sin facturar — Débito automático</td>
+  <td><span class="badge-st st-res">Resuelto</span></td>
+  <td>Media</td>
+  <td>Inconsistencia datos en tablas convenio/facturación VPA</td>
+  <td>Script corrección de datos puntual. Causa raíz no determinada</td>
+  <td>Media</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-933365">MDSB-933365</a></td>
+  <td>Interrupción total VPA — Cambio contraseña esquema MASTER</td>
+  <td><span class="badge-st st-res">Resuelto</span></td>
+  <td>Crítica</td>
+  <td>Cambio no autorizado contraseña esquema VPA en Oracle</td>
+  <td>Restauración contraseña + reconfiguración conexión</td>
+  <td>Media</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-939910">MDSB-939910</a></td>
+  <td>Usuario bloqueado VPA</td>
+  <td><span class="badge-st st-res">Resuelto</span></td>
+  <td>Media</td>
+  <td>Bloqueo estándar por intentos fallidos</td>
+  <td>Desbloqueo vía Gestor de Usuarios</td>
+  <td>Baja</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-983211">MDSB-983211</a></td>
+  <td>Usuario bloqueado VPA — Control accesos</td>
+  <td><span class="badge-st st-res">Resuelto</span></td>
+  <td>Media</td>
+  <td>Bloqueo estándar por intentos fallidos o inactividad</td>
+  <td>Desbloqueo vía Gestor de Usuarios</td>
+  <td>Baja</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-959910">MDSB-959910</a></td>
+  <td>164 cuentas con saldos erróneos — Hallazgo auditoría</td>
+  <td><span class="badge-st st-res">Resuelto</span></td>
+  <td>Media</td>
+  <td>Ajuste manual datos sin validación para corregir cierre Nov 2024</td>
+  <td>Corrección datos en tablas afectadas. Producción vía GD925-768</td>
+  <td>Alta</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-921742">MDSB-921742</a></td>
+  <td>Fallo proceso Rastrillo Oct 2025 — Doble anulación</td>
+  <td><span class="badge-st st-res">Resuelto</span></td>
+  <td>Media</td>
+  <td>Doble anulación al re-ejecutar proceso batch Rastrillo</td>
+  <td>Rehabilitación manual pólizas + ajuste datos producción</td>
+  <td>Media</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-925519">MDSB-925519</a></td>
+  <td>CANCELA PROGRAMA CB508062 — Cargue información VPA</td>
+  <td><span class="badge-st st-res">Resuelto</span></td>
+  <td>Media</td>
+  <td>Falla transitoria ejecución programa batch</td>
+  <td>Reproceso del programa batch</td>
+  <td>Baja</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-969108">MDSB-969108</a></td>
+  <td>Error ejecución VPA — Txn 17 módulo 260</td>
+  <td><span class="badge-st st-res">Resuelto</span></td>
+  <td>Alta</td>
+  <td>Error transitorio / bloqueo temporal en proceso batch</td>
+  <td>Reprocesamiento del proceso</td>
+  <td>Baja</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-930476">MDSB-930476</a></td>
+  <td>Póliza no visible en Finanseguros — Prod 706 no parametrizado</td>
+  <td><span class="badge-st st-res">Resuelto</span></td>
+  <td>Media</td>
+  <td>Producto sección 140/ramo 706 sin mca_finan='S' en a1000200</td>
+  <td>Gestión parametrización por línea de negocio</td>
+  <td>Baja</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-942231">MDSB-942231</a></td>
+  <td>Solicitud cambio tasa fondo ahorro en ambientes bajos</td>
+  <td><span class="badge-st st-can">Cancelado</span></td>
+  <td>Media</td>
+  <td>No aplica — solicitud mal canalizada (no es incidente productivo)</td>
+  <td>Redirigir a catálogo ambientes bajos</td>
+  <td>Baja</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-1007469">MDSB-1007469</a></td>
+  <td>Débito automático no ejecutado — Prod 952</td>
+  <td><span class="badge-st st-res">Resuelto</span></td>
+  <td>Alta</td>
+  <td>Desconocimiento usuario — factura rechazada por banco</td>
+  <td>Informar flujo VPA → facturación → débito automático</td>
+  <td>Baja</td>
+</tr>
+<tr>
+  <td><a href="https://jirasegurosbolivar.atlassian.net/browse/MDSB-922051">MDSB-922051</a></td>
+  <td>VPA Módulo 260 Txn 36 — Error direccionamiento prod 948</td>
+  <td><span class="badge-st st-res">Resuelto</span></td>
+  <td>Media</td>
+  <td>Error lógica direccionamiento inconsistencias prod 948</td>
+  <td>Cerrado como duplicado — solución en MDSB-960612</td>
+  <td>Alta</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+</div>
+</div>
+
+<div class="footer">
+  <span style="font-weight:700;color:var(--azul)">Seguros Bolívar — Análisis de Causa Raíz VPA</span>
+  <span>Generado automáticamente — Análisis Causa Raíz VPA — 30 abril 2026 | Fuente: Jira MDSB</span>
+</div>
+
+<script>
+function switchTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(function(el) { el.classList.remove('active'); });
+  document.querySelectorAll('.tab').forEach(function(el) { el.classList.remove('active'); });
+  document.getElementById('tab-' + tab).classList.add('active');
+  var tabs = document.querySelectorAll('.tab');
+  if (tab === 'resumen') tabs[0].classList.add('active');
+  else tabs[1].classList.add('active');
+}
+</script>
+
+</body>
+</html>
